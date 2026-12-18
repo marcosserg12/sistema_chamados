@@ -69,6 +69,28 @@ Visão em Three.js da equipe técnica, só para os técnicos e o coordenador. At
 - Os bonecos foram montados a partir das fotos de perfil, em `config/escritorio.php`. O coordenador ajusta pela tela (botão "Aparência"); o ajuste fica em `storage/app/escritorio/aparencias.json`.
 - Quem aparece, o chefe, o limite de atraso e o intervalo de atualização também ficam em `config/escritorio.php`.
 
+### Retrospectiva do ano (`/retrospectiva`)
+Todo fim de ano, de 15/12 a 20/01, cada pessoa ganha uma retrospectiva em stories, no estilo "Wrapped". Ela abre sozinha todo ano: em dezembro mostra o ano corrente, com os números até o dia, e em janeiro mostra o ano que fechou.
+- **Minha retrospectiva:**
+  - Quem abre chamado vê quantos abriu, mês e horário favoritos, o motivo campeão, o técnico que mais resolveu os seus chamados e o tempo de espera.
+  - Quem resolve vê o total e a posição na equipe, o recorde em um dia, a melhor semana e o melhor mês, a maior sequência de dias úteis, a especialidade e quem mais pediu.
+  - Quem faz pouco de um dos dois (o técnico que abriu 2 chamados, por exemplo) vê essa parte num slide só.
+  - Todos ganham uma persona do ano e o gráfico de quadradinhos estilo GitHub (o ano em três faixas, jan–abr, mai–ago e set–dez, para os quadrados caberem grandes no card).
+- **Retrospectiva geral:**
+  - totais e pódio de quem mais resolveu;
+  - quem mais abriu chamados;
+  - mês e semana com mais chamados, com os responsáveis;
+  - recorde de resolvidos em um dia e horário de pico;
+  - motivo, empresa e localização do ano.
+
+  Fecha com "Feliz {ano seguinte}! Que venham mais chamados".
+- **Música de fundo:** trilha original sintetizada na hora com a Web Audio API (`resources/js/Components/retrospectiva/trilha.js`), sem arquivo de áudio e sem direitos de terceiros. Começa quando a pessoa abre a retrospectiva, tem botão de ligar/desligar (ou a tecla M), a escolha fica salva no navegador e o som para quando a aba fica oculta.
+- Durante a janela aparecem o item "Retrospectiva" no menu e um convite, mostrado uma vez por pessoa por ano. Fora dela, a rota volta para o dashboard. O Super Admin pode conferir qualquer ano com `?ano=2026`.
+- **Regras de contagem:**
+  - "Resolvido" é a última vez que o chamado foi marcado como Resolvido no ano, creditada a quem marcou.
+  - O tempo de resolução é a **mediana** ("metade foi resolvida em até X"), porque poucos chamados parados por meses puxam a média para cima: em 2026, a média dava 201 h e a mediana, 23 h.
+- Janela, contas fora do ranking e tempo de cache ficam em `config/retrospectiva.php`. Nada é gravado no banco: os números são calculados na hora (`app/Support/CalculadoraRetrospectiva.php`) e guardados em cache.
+
 ## Stack
 
 **Backend:** PHP 8.2+, Laravel 12, Inertia.js 2, Laravel Reverb (WebSockets), Laravel Breeze (base da autenticação), barryvdh/laravel-dompdf, Ziggy, MySQL e fila em banco de dados.
@@ -184,6 +206,10 @@ php artisan test --testsuite=Unit
 
 - `tests/Unit/PrazoChamadoTest.php` cobre as regras de prazo: quais mudanças de status exigem prazo, a situação na virada do dia, os textos das mensagens e a tabela de quem recebe cada lembrete.
 - `tests/Unit/LembretePrazoTest.php` cobre a montagem dos lembretes por pessoa e o texto do resumo de WhatsApp.
+- `tests/Unit/JanelaRetrospectivaTest.php`, `RecordesRetrospectivaTest.php` e `CalculadoraRetrospectivaTest.php` cobrem a retrospectiva do ano:
+  - a janela (15/12 a 20/01);
+  - os recordes (melhor dia, semana e mês, sequência, mediana e persona);
+  - os números da geral e da pessoal.
 
 `tests/Unit/PeriodoRelatorioTest.php` cobre o cálculo do ciclo do relatório semanal (terça a terça) em quatro cenários, usando `Carbon::setTestNow()`:
 - relatório aberto na própria terça;

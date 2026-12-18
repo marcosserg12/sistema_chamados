@@ -66,3 +66,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Retrospectiva: barra de progresso dos stories (transform = barato de animar). */
+@keyframes retro-progresso {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}

@@ -17,6 +17,7 @@ use App\Http\Controllers\KanbanController;
 use App\Http\Controllers\KanbanObservacaoController;
 use App\Http\Controllers\AlterarSenhaController;
 use App\Http\Controllers\EscritorioController;
+use App\Http\Controllers\RetrospectivaController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -82,6 +83,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/escritorio', [EscritorioController::class, 'index'])->name('escritorio.index');
     Route::get('/api/escritorio', [EscritorioController::class, 'dados'])->name('api.escritorio');
     Route::put('/api/escritorio/aparencia/{id}', [EscritorioController::class, 'salvarAparencia'])->name('api.escritorio.aparencia');
+
+    Route::get('/retrospectiva', [RetrospectivaController::class, 'index'])->name('retrospectiva.index');
 
     Route::get('/board', [KanbanController::class, 'index'])->name('kanban.index');
     Route::put('/api/kanban/move', [KanbanController::class, 'move'])->name('api.kanban.move');

@@ -34,7 +34,8 @@ import {
   Info,
   Kanban,
   Armchair,
-  CalendarClock
+  CalendarClock,
+  Sparkles
 } from "lucide-react";
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
@@ -57,13 +58,14 @@ import {
 import { cn } from "@/lib/utils";
 import TechChat from "@/Components/TechChat";
 import FaixaPrazos from "@/Components/chamados/FaixaPrazos";
+import ConviteRetrospectiva from "@/Components/retrospectiva/ConviteRetrospectiva";
 import { Toaster } from "@/Components/ui/sonner";
 
 // Flag global para persistir o estado de desbloqueio de áudio entre navegações SPA (Inertia)
 let isAudioUnlockedGlobal = false;
 
 // 2. FUNÇÃO QUE GERA OS MENUS DE ACORDO COM O PERFIL
-const getNavigationGroups = (perfilId, veEscritorio) => {
+const getNavigationGroups = (perfilId, veEscritorio, retrospectiva) => {
   // O Perfil 5 (Super Admin) tem acesso a tudo.
   const isSuperAdmin = perfilId === 5;
   const isAdmin = perfilId === 1;
@@ -76,6 +78,7 @@ const getNavigationGroups = (perfilId, veEscritorio) => {
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, show: true }, // Todos veem
         { name: "Chamados", href: "/chamados", icon: Ticket, show: true }, // Todos veem
         { name: "Quadro Tarefas", href: "/board", icon: Kanban, show:  isTecnico || isSuperAdmin }, // Tecnicos e admins
+        { name: `Retrospectiva ${retrospectiva?.ano ?? ""}`, href: "/retrospectiva", icon: Sparkles, show: !!retrospectiva?.aberta }, // todos, só de 15/12 a 20/01
       ]
     },
     {
@@ -370,7 +373,7 @@ function LayoutContent({ children }) {
   const mainPadding = menuCompacto ? "lg:pl-[72px]" : "lg:pl-64";
 
   // 4. FILTRA OS MENUS ANTES DE RENDERIZAR
-  const filteredNavigation = getNavigationGroups(perfilId, user?.ve_escritorio)
+  const filteredNavigation = getNavigationGroups(perfilId, user?.ve_escritorio, props.retrospectiva)
     .map(group => ({
       ...group,
       items: group.items.filter(item => item.show) // Mantém apenas os permitidos
@@ -938,6 +941,7 @@ function LayoutContent({ children }) {
       </Dialog>
 
       <TechChat />
+      <ConviteRetrospectiva bloqueado={showPassModal} />
       <audio ref={audioRef} src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto" />
     </div>
   );

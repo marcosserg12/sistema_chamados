@@ -44,6 +44,8 @@ class HandleInertiaRequests extends Middleware
                     've_escritorio' => \App\Http\Controllers\EscritorioController::podeVer($request->user()),
                 ] : null,
             ],
+            // Retrospectiva do ano: menu e convite aparecem só com a janela aberta.
+            'retrospectiva' => fn () => $request->user() ? $this->retrospectiva() : null,
             // 👇 ADICIONE ESTE BLOCO FLASH AQUI 👇
             'flash' => [
                 'message' => fn () => $request->session()->get('message'),
@@ -52,5 +54,13 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
         ];
+    }
+
+    private function retrospectiva(): array
+    {
+        $janela = \App\Support\JanelaRetrospectiva::doConfig();
+        $ano = $janela->anoExibido(now());
+
+        return ['aberta' => $ano !== null, 'ano' => $ano, 'ate' => $janela->fechamento()];
     }
 }
